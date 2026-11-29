@@ -30,10 +30,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Configurar Node.js
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -61,7 +61,7 @@ jobs:
 
       - name: Publicar relatórios de testes e cobertura
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: relatorios-testes
           path: |
@@ -79,13 +79,13 @@ jobs:
     steps:
       - name: Checkout
         if: env.SONAR_TOKEN != ''
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Baixar relatório de cobertura
         if: env.SONAR_TOKEN != ''
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: relatorios-testes
 
@@ -111,12 +111,12 @@ jobs:
       pull-requests: write # comentário do dependency review
     steps:
       - name: Checkout (histórico completo para o secret scanning)
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Configurar Node.js
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -127,19 +127,24 @@ jobs:
       - name: Auditoria de dependências (npm audit — falha em high/critical)
         run: npm audit --audit-level=high
 
+      # O npm 10 que acompanha o Node 22 não conhece as chaves das atestações
+      # mais novas do registry (EMISSINGSIGNATUREKEY); o npm 11 conhece.
+      - name: Atualizar npm para verificar atestações recentes
+        run: npm install -g npm@11.17.0 && npm --version
+
       - name: Assinaturas e proveniência dos pacotes (npm audit signatures)
         run: npm audit signatures
 
       - name: Revisão de dependências do PR
         if: github.event_name == 'pull_request'
-        uses: actions/dependency-review-action@v4
+        uses: actions/dependency-review-action@v5
         with:
           fail-on-severity: high
           deny-licenses: GPL-3.0, AGPL-3.0
           comment-summary-in-pr: on-failure
 
       - name: Secret scanning (Gitleaks — todo o histórico)
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_ENABLE_UPLOAD_ARTIFACT: false
@@ -153,7 +158,7 @@ jobs:
 
       - name: Enviar resultado do Semgrep para Code Scanning
         if: always() && hashFiles('semgrep.sarif') != ''
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: semgrep.sarif
           category: semgrep
@@ -170,10 +175,10 @@ jobs:
       artifact-name: ${{ steps.meta.outputs.name }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Configurar Node.js
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -204,12 +209,12 @@ jobs:
 
       - name: Atestar proveniência do artefato (SLSA)
         if: github.event_name != 'pull_request'
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: 'dist/**'
 
       - name: Publicar artefato (dist + SBOM)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.meta.outputs.name }}
           path: |
@@ -219,7 +224,7 @@ jobs:
 
       - name: Empacotar artefato para o GitHub Pages
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
@@ -316,7 +321,7 @@ jobs:
     steps:
       - name: Publicar artefato no GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
   smoke-test:
     name: Smoke test pós-deploy
@@ -324,7 +329,7 @@ jobs:
     needs: deploy
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Health check da versão recém-publicada
         env:
@@ -347,7 +352,7 @@ jobs:
       contents: write
     steps:
       - name: Baixar artefato do build
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: ${{ needs.build.outputs.artifact-name }}
           path: artefato

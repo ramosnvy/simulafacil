@@ -41,7 +41,7 @@ jobs:
       APP_URL: ${{ inputs.url || vars.APP_URL || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Verificar disponibilidade (3 tentativas, 20 s de intervalo)
         id: check
