@@ -13,7 +13,7 @@ export default function Header() {
     <header className="header">
       <div className="container">
         <Link to="/" className="logo">
-          <img src="/favicon.svg" alt="" width="28" height="28" />
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="28" height="28" />
           <span>
             Simula<strong>Fácil</strong>
           </span>

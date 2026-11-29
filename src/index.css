@@ -484,3 +484,8 @@ tr.best td {
   gap: 16px;
   flex-wrap: wrap;
 }
+
+.footer .version {
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
