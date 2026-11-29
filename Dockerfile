@@ -16,6 +16,11 @@ FROM nginxinc/nginx-unprivileged:1.30-alpine AS runtime
 LABEL org.opencontainers.image.title="SimulaFácil" \
       org.opencontainers.image.description="Simuladores financeiros (SPA React)" \
       org.opencontainers.image.source="https://github.com/ramosnvy/simulafacil"
+# Aplica as correções de segurança já publicadas pelo Alpine (a imagem
+# base pode estar alguns dias atrás) e remove o curl, que não é usado.
+USER root
+RUN apk upgrade --no-cache && apk del --no-cache curl
+USER 101
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY docker/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY --from=build /app/dist /usr/share/nginx/html
