@@ -1,0 +1,12 @@
+# Configuração do Gitleaks: usa as regras padrão e ignora apenas
+# arquivos gerados que não podem conter segredos do projeto.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Arquivos gerados"
+paths = [
+  '''package-lock\.json''',
+  '''(^|/)dist/''',
+  '''(^|/)coverage/''',
+]
