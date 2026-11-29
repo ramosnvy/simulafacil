@@ -127,6 +127,11 @@ jobs:
       - name: Auditoria de dependências (npm audit — falha em high/critical)
         run: npm audit --audit-level=high
 
+      # O npm 10 que acompanha o Node 22 não conhece as chaves das atestações
+      # mais novas do registry (EMISSINGSIGNATUREKEY); o npm 11 conhece.
+      - name: Atualizar npm para verificar atestações recentes
+        run: npm install -g npm@11.17.0 && npm --version
+
       - name: Assinaturas e proveniência dos pacotes (npm audit signatures)
         run: npm audit signatures
 
