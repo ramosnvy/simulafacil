@@ -239,9 +239,22 @@ relatórios ficam no artefato `relatorios-testes` de cada execução.
   pelo smoke test e pelo monitoramento. Sem ela, usa `https://<owner>.github.io/<repo>/`.
 - O deploy usa OIDC (`id-token: write`) e não precisa de chave guardada.
 
-**Evidência:** ao adicionar as dependências de teste, o `npm audit` encontrou 3
-vulnerabilidades moderadas (minimatch, GHSA-g3hv-75wg-m249, via eslint), corrigidas no commit
-`fix(deps)`.
+**Evidências de falhas reais barradas pelo pipeline:**
+
+1. **Dependência vulnerável:** ao adicionar as dependências de teste, o `npm audit` encontrou 3
+   vulnerabilidades moderadas (minimatch, GHSA-g3hv-75wg-m249, via eslint), corrigidas no
+   commit `fix(deps)` do PR #1.
+2. **Assinatura de pacote não verificável:** no primeiro push na `main`, o
+   `npm audit signatures` falhou com `EMISSINGSIGNATUREKEY` (`@testing-library/jest-dom` tinha
+   uma atestação assinada com uma chave que o npm 10 não conhece). O job *Segurança* falhou,
+   **build e deploy não rodaram** e nada foi publicado. Corrigido no PR #5, que passou a usar
+   o npm 11.
+3. **Imagem com CVEs:** no PR #9, o Trivy reprovou a imagem três vezes:
+   - `nginx-unprivileged:1.27-alpine`: 75 vulnerabilidades HIGH/CRITICAL (openssl, musl,
+     zlib…). Solução: atualizar a base;
+   - `1.30-alpine`: 26 vulnerabilidades já corrigidas nos repositórios do Alpine. Solução:
+     `apk upgrade` na imagem final;
+   - restaram 6 CVEs no próprio nginx 1.30.6. Solução: usar a mainline `1.31`.
 
 ## 11. Build e artefatos
 
@@ -335,8 +348,10 @@ inexistente, como `https://ramosnvy.github.io/nao-existe/`. A execução fica ve
 
 **Imagem:** `ghcr.io/ramosnvy/simulafacil` (tags `latest`, `sha-<commit>`, `X.Y.Z`, `X.Y`)
 
-- **Dockerfile multi-stage:** `node:22-alpine` faz o build e `nginxinc/nginx-unprivileged`
-  serve os arquivos. A imagem final só tem o nginx e o `dist/`, sem Node e sem código-fonte.
+- **Dockerfile multi-stage:** `node:22-alpine` faz o build e `nginxinc/nginx-unprivileged:1.31-alpine`
+  serve os arquivos. A imagem final só tem o nginx e o `dist/`, sem Node e sem código-fonte. A
+  imagem final aplica `apk upgrade` (correções do Alpine ainda não incluídas na base) e remove
+  o `curl`, que não é usado.
 - **Segurança:** roda como usuário não-root na porta 8080, com `server_tokens off`, cabeçalhos
   CSP, X-Frame-Options, nosniff e Referrer-Policy (`docker/`), e `HEALTHCHECK` no
   `version.json`.
@@ -362,6 +377,7 @@ Acesse <http://localhost:8080>.
 | Histórico de PRs mesclados | [Pull requests fechados](https://github.com/ramosnvy/simulafacil/pulls?q=is%3Apr+is%3Aclosed) |
 | Execuções do pipeline | [Actions → CI/CD](https://github.com/ramosnvy/simulafacil/actions/workflows/ci.yml) |
 | Falha proposital interrompendo o pipeline | commits `adab777` (falha) e `86d8dc6` (correção) |
+| Falhas reais de segurança barradas | `npm audit signatures` na `main` (corrigido no PR #5) e Trivy no PR #9 (ver [seção 10](#10-segurança)) |
 | Cobertura de testes | resumo do job *Qualidade e testes* e artefato `relatorios-testes` |
 | Alertas de segurança | [Security → Code scanning](https://github.com/ramosnvy/simulafacil/security/code-scanning) |
 | Artefatos de build | seção *Artifacts* de cada execução e [Releases](https://github.com/ramosnvy/simulafacil/releases) |
