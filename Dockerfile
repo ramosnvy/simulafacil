@@ -12,7 +12,7 @@ RUN npm run build
 
 # ---------- Estágio 2: servidor estático ----------
 # nginx sem privilégios (porta 8080, usuário não-root)
-FROM nginxinc/nginx-unprivileged:1.30-alpine AS runtime
+FROM nginxinc/nginx-unprivileged:1.31-alpine AS runtime
 LABEL org.opencontainers.image.title="SimulaFácil" \
       org.opencontainers.image.description="Simuladores financeiros (SPA React)" \
       org.opencontainers.image.source="https://github.com/ramosnvy/simulafacil"
