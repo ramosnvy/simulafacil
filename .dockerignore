@@ -1,0 +1,11 @@
+node_modules
+dist
+coverage
+reports
+.git
+.github
+.claude
+*.log
+.env
+Dockerfile
+.dockerignore
