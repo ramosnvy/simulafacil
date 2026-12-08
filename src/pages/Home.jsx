@@ -26,7 +26,7 @@ export default function Home() {
   return (
     <>
       <section className="hero">
-        <h1>Decisões financeiras mais claras, em poucos cliques.</h1>
+        <h1>Planeje seu dinheiro com clareza, em poucos cliques.</h1>
         <p>
           O SimulaFácil reúne simuladores gratuitos e fáceis de usar para você planejar
           investimentos, comparar financiamentos e entender o efeito dos juros no seu bolso.
