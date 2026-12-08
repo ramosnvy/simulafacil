@@ -262,13 +262,19 @@ jobs:
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
 
+      - name: Data do dia (renova a camada do apk upgrade)
+        id: dia
+        run: echo "data=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
       - name: Build da imagem (multi-stage)
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           context: .
           load: true
           tags: simulafacil:ci
-          build-args: GITHUB_SHA=${{ github.sha }}
+          build-args: |
+            GITHUB_SHA=${{ github.sha }}
+            APK_CACHE_BUST=${{ steps.dia.outputs.data }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -305,7 +311,9 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          build-args: GITHUB_SHA=${{ github.sha }}
+          build-args: |
+            GITHUB_SHA=${{ github.sha }}
+            APK_CACHE_BUST=${{ steps.dia.outputs.data }}
           cache-from: type=gha
 
   deploy:
