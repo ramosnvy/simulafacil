@@ -14,7 +14,7 @@ const money = (text) => text.replace(/\s/g, ' ')
 describe('navegação', () => {
   it('abre a página inicial com as três ferramentas', () => {
     renderAt('/')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Decisões financeiras')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Planeje seu dinheiro')
     expect(screen.getByRole('link', { name: /Juros compostos Veja/ })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Financiamento Compare/ })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Comparador de investimentos/ })).toBeInTheDocument()
